@@ -15,7 +15,7 @@ export interface FieldDef {
 }
 
 export interface CollectionDef {
-  key: "services" | "industries" | "faqs" | "testimonials" | "case_studies";
+  key: "services" | "industries" | "use_cases" | "faqs" | "testimonials" | "case_studies";
   slug: string; // URL segment under /admin/content
   label: string;
   singular: string;
@@ -82,6 +82,33 @@ export const COLLECTIONS: CollectionDef[] = [
       { key: "outcomes", label: "Business outcomes", type: "list" },
       { key: "solution_slugs", label: "Relevant service slugs", type: "list", hint: "e.g. zyvilo-connect (2–4 recommended)" },
       { key: "workflow_json", label: "Example workflow", type: "workflow" },
+      ...seo,
+      ...common,
+    ],
+  },
+  {
+    key: "use_cases",
+    slug: "use-cases",
+    label: "Use cases",
+    singular: "use case",
+    titleField: "title",
+    publicPath: (i) => `/use-cases/${i.slug}`,
+    note: "Shown on the homepage (first six by sort order) and at /use-cases. Keep examples illustrative — no unverified results.",
+    fields: [
+      { key: "title", label: "Title", type: "text", required: true, max: 100 },
+      { key: "slug", label: "Slug", type: "slug", required: true, hint: "URL: /use-cases/<slug>" },
+      { key: "summary", label: "Card summary", type: "textarea", required: true, max: 240 },
+      { key: "icon", label: "Icon", type: "icon" },
+      { key: "audience", label: "Good fit for", type: "text", required: true, max: 120 },
+      { key: "problem", label: "The problem", type: "textarea", required: true, max: 1000 },
+      { key: "approach", label: "How Zyvilo solves it", type: "textarea", required: true, max: 1500 },
+      { key: "example", label: "Example scenario", type: "textarea", max: 1000 },
+      { key: "before", label: "Before (today)", type: "list" },
+      { key: "after", label: "After (with Zyvilo)", type: "list" },
+      { key: "benefits", label: "Key benefits", type: "list" },
+      { key: "solution_slugs", label: "Related service slugs", type: "list", hint: "e.g. zyvilo-connect. The first one pre-fills the request form." },
+      { key: "industry_slugs", label: "Related industry slugs", type: "list", hint: "e.g. real-estate" },
+      { key: "workflow_json", label: "Workflow", type: "workflow" },
       ...seo,
       ...common,
     ],

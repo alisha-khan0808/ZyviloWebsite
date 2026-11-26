@@ -10,6 +10,7 @@ import type { HomeContent, HomeSection } from "@/types";
 const SECTION_NAMES: Record<string, string> = {
   problem: "Problem → Outcome",
   capabilities: "Three core capabilities",
+  use_cases: "Use cases (cards link to detail pages)",
   demo: "See it work (interactive demo)",
   workforce: "Meet your AI workforce",
   industries: "Solutions by industry",
@@ -93,7 +94,7 @@ export function HomeEditor({ initial }: { initial: HomeContent }) {
                       hint={s.id === "problem" ? "Title = the 'before' problem. Body = 'After headline — explanation'." : "Title | Body, one per line"}
                     />
                   )}
-                  {s.id === "final" && (
+                  {(s.id === "final" || s.id === "use_cases") && (
                     <>
                       <Text label="CTA label" value={s.cta?.label ?? ""} onChange={(v) => sec(i, { cta: { href: s.cta?.href ?? "/request-automation", label: v } })} />
                       <Text label="CTA link" value={s.cta?.href ?? ""} onChange={(v) => sec(i, { cta: { label: s.cta?.label ?? "", href: v } })} />

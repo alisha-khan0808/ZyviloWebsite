@@ -168,6 +168,29 @@ export interface Industry {
   updated_by: string | null;
 }
 
+export interface UseCase {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  icon: string;
+  audience: string;
+  problem: string;
+  approach: string;
+  example: string;
+  before: string[];
+  after: string[];
+  benefits: string[];
+  solution_slugs: string[];
+  industry_slugs: string[];
+  workflow_json: WorkflowStep[];
+  seo_json: { title?: string; description?: string };
+  sort_order: number;
+  published: boolean;
+  updated_at: string;
+  updated_by: string | null;
+}
+
 export interface Faq {
   id: string;
   question: string;
@@ -274,6 +297,7 @@ export interface HomeContent {
 export type HomeSectionId =
   | "problem"
   | "capabilities"
+  | "use_cases"
   | "demo"
   | "workforce"
   | "industries"

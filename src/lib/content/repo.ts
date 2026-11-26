@@ -3,7 +3,7 @@ import { cache } from "react";
 import { draftMode } from "next/headers";
 import { publicStore, userStore } from "@/lib/data";
 import type { Store } from "@/lib/data";
-import type { CaseStudy, Faq, HomeContent, Industry, PageRow, Service, SiteSettings, SiteSettingRow, Testimonial } from "@/types";
+import type { UseCase, CaseStudy, Faq, HomeContent, Industry, PageRow, Service, SiteSettings, SiteSettingRow, Testimonial } from "@/types";
 import { buildSeedRows } from "@/lib/data/seed-rows";
 import { seedHome, seedSiteSettings } from "./seed";
 
@@ -38,10 +38,31 @@ export const getHome = cache(async (): Promise<HomeContent> => {
   const cols = preview ? "*" : "id,slug,published_json,seo_json,published_at,updated_at";
   const page = await safe(() => store().first<PageRow>("pages", { slug: "home" }, cols), () => null);
   const content = page ? (preview ? page.draft_json : page.published_json) : seedHome;
-  // Merge so newly introduced sections still render if older content lacks them.
-  const ids = new Set(content.sections.map((s) => s.id));
-  return { ...content, sections: [...content.sections, ...seedHome.sections.filter((s) => !ids.has(s.id))] };
+  return { ...content, sections: withNewSections(content.sections) };
 });
+
+/** Inserts sections added to the seed after this content was saved, right after their seed predecessor. */
+function withNewSections(sections: HomeContent["sections"]) {
+  const out = [...sections];
+  seedHome.sections.forEach((s, i) => {
+    if (out.some((x) => x.id === s.id)) return;
+    const prev = seedHome.sections[i - 1]?.id;
+    const at = prev ? out.findIndex((x) => x.id === prev) + 1 : 0;
+    out.splice(at, 0, s);
+  });
+  return out;
+}
+
+export const listUseCases = cache(async (): Promise<UseCase[]> =>
+  published(
+    await safe(
+      () => store().list<UseCase>("use_cases", { order: { column: "sort_order" } }),
+      () => (buildSeedRows().use_cases ?? []) as unknown as UseCase[],
+    ),
+  ),
+);
+
+export const getUseCase = cache(async (slug: string) => (await listUseCases()).find((u) => u.slug === slug) ?? null);
 
 export const getSettings = cache(async (): Promise<SiteSettings> => {
   const row = await safe(() => publicStore().first<SiteSettingRow>("site_settings", { key: "site" }), () => null);

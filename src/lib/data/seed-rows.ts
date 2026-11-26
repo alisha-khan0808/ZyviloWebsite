@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { seedFaqs, seedHome, seedIndustries, seedPrivateSettings, seedServices, seedSiteSettings, SEED_TIMESTAMP } from "@/lib/content/seed";
+import { seedUseCases } from "@/lib/content/use-cases";
 import type { TableName } from "./store";
 
 /** Builds initial CMS rows from seed content. Used by the local store and the Supabase seed script. */
@@ -8,6 +9,7 @@ export function buildSeedRows(): Partial<Record<TableName, Record<string, unknow
   return {
     services: seedServices.map((s, i) => ({ id: randomUUID(), ...s, ...meta, sort_order: i + 1 })),
     industries: seedIndustries.map((s, i) => ({ id: randomUUID(), ...s, ...meta, sort_order: i + 1 })),
+    use_cases: seedUseCases.map((u, i) => ({ id: randomUUID(), ...u, ...meta, sort_order: i + 1 })),
     faqs: seedFaqs.map((f) => ({ id: randomUUID(), ...f, ...meta })),
     pages: [
       {

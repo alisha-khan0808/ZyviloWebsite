@@ -7,13 +7,14 @@ import {
   ProblemSection,
   ProcessSection,
   TestimonialsSection,
+  UseCasesSection,
   WhySection,
   WorkforceSection,
 } from "@/components/marketing/home/sections";
 import { DemoTabs } from "@/components/marketing/home/demo-tabs";
 import { IndustrySelector } from "@/components/marketing/home/industry-selector";
 import { Section, SectionHeader } from "@/components/ui/section";
-import { getHome, getSettings, listFaqs, listIndustries, listServices, listTestimonials } from "@/lib/content/repo";
+import { getHome, getSettings, listFaqs, listIndustries, listServices, listTestimonials, listUseCases } from "@/lib/content/repo";
 import { SITE_URL } from "@/lib/config";
 import type { HomeSection } from "@/types";
 
@@ -29,13 +30,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [home, services, industries, faqs, testimonials, settings] = await Promise.all([
+  const [home, services, industries, faqs, testimonials, settings, useCases] = await Promise.all([
     getHome(),
     listServices(),
     listIndustries(),
     listFaqs("home"),
     listTestimonials(),
     getSettings(),
+    listUseCases(),
   ]);
 
   const render = (s: HomeSection) => {
@@ -44,6 +46,8 @@ export default async function HomePage() {
         return <ProblemSection s={s} />;
       case "capabilities":
         return <CapabilitiesSection s={s} />;
+      case "use_cases":
+        return <UseCasesSection s={s} useCases={useCases} />;
       case "demo":
         return (
           <Section id="see-it-work" aria-labelledby="demo-h">

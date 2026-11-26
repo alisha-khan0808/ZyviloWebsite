@@ -82,7 +82,7 @@ const homeSchema = z.object({
   sections: z
     .array(
       z.object({
-        id: z.enum(["problem", "capabilities", "demo", "workforce", "industries", "process", "why", "testimonials", "faq", "final"]),
+        id: z.enum(["problem", "capabilities", "use_cases", "demo", "workforce", "industries", "process", "why", "testimonials", "faq", "final"]),
         visible: z.boolean(),
         eyebrow: z.string().trim().max(80).optional(),
         heading: z.string().trim().min(1).max(160),

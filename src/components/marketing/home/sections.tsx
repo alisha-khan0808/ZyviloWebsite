@@ -5,7 +5,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { Icon } from "@/components/ui/icon";
 import { TrackedLink } from "@/components/ui/tracked-link";
 import { AgentMini, AutomationMini, TeamMini } from "@/components/workflows/mini-diagrams";
-import type { Faq, HomeSection, Service, Testimonial } from "@/types";
+import type { Faq, HomeSection, Service, Testimonial, UseCase } from "@/types";
 
 export function ProblemSection({ s }: { s: HomeSection }) {
   return (
@@ -253,5 +253,50 @@ export function FinalCta({ heading, intro, cta }: { heading: string; intro?: str
         </Reveal>
       </div>
     </section>
+  );
+}
+
+export function UseCasesSection({ s, useCases }: { s: HomeSection; useCases: UseCase[] }) {
+  if (!useCases.length) return null;
+  return (
+    <Section id="use-cases" aria-labelledby="uc-h">
+      <SectionHeader id="uc-h" eyebrow={s.eyebrow} heading={s.heading} intro={s.intro} />
+      <UseCaseGrid useCases={useCases.slice(0, 6)} />
+      {s.cta && (
+        <div className="mt-10 text-center">
+          <Link href={s.cta.href} className="btn-secondary">
+            {s.cta.label} <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        </div>
+      )}
+    </Section>
+  );
+}
+
+export function UseCaseGrid({ useCases }: { useCases: UseCase[] }) {
+  return (
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {useCases.map((u, i) => (
+        <li key={u.slug}>
+          <Reveal delay={(i % 3) * 0.06} className="h-full">
+            <Link
+              href={`/use-cases/${u.slug}`}
+              className="card group relative flex h-full flex-col overflow-hidden p-6 transition hover:-translate-y-1 hover:border-lilac"
+            >
+              <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-lilac/20 blur-2xl transition group-hover:bg-purple/20" aria-hidden />
+              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-lavender text-purple transition group-hover:bg-gradient-to-br group-hover:from-purple group-hover:to-lilac group-hover:text-white">
+                <Icon name={u.icon} className="h-5 w-5" />
+              </span>
+              <h3 className="mt-5 text-lg font-bold leading-snug">{u.title}</h3>
+              <p className="mt-2 flex-1 text-sm text-muted">{u.summary}</p>
+              <p className="mt-4 text-xs font-medium text-navy/60">For: {u.audience}</p>
+              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-purple">
+                See how it works <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden />
+              </span>
+            </Link>
+          </Reveal>
+        </li>
+      ))}
+    </ul>
   );
 }

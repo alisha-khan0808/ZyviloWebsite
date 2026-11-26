@@ -13,6 +13,7 @@ export type TableName =
   | "faqs"
   | "testimonials"
   | "case_studies"
+  | "use_cases"
   | "site_settings"
   | "notification_outbox"
   | "audit_logs"

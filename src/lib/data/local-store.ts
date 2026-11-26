@@ -26,7 +26,15 @@ function withLock<T>(fn: () => Promise<T>): Promise<T> {
 async function load(): Promise<Db> {
   const file = path.join(dataDir(), "db.json");
   try {
-    return JSON.parse(await fs.readFile(file, "utf8")) as Db;
+    const db = JSON.parse(await fs.readFile(file, "utf8")) as Db;
+    // Backfill tables added after this database was first seeded (e.g. use_cases).
+    const seed = buildSeedRows() as Db;
+    const missing = (Object.keys(seed) as TableName[]).filter((t) => !(t in db));
+    if (missing.length) {
+      for (const t of missing) db[t] = seed[t];
+      await save(db);
+    }
+    return db;
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
     seeding ??= (async () => {

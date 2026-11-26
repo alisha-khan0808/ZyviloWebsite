@@ -514,6 +514,14 @@ export const seedHome: HomeContent = {
       intro: "Start small or go end to end. Every solution is designed around how your business works.",
     },
     {
+      id: "use_cases",
+      visible: true,
+      eyebrow: "Use cases",
+      heading: "What teams automate with Zyvilo",
+      intro: "Real-world jobs AI agents can take off your plate. Pick one to see how it works, step by step.",
+      cta: { label: "See all use cases", href: "/use-cases" },
+    },
+    {
       id: "demo",
       visible: true,
       eyebrow: "See it work",
@@ -587,6 +595,7 @@ export const seedSiteSettings: SiteSettings = {
   headerNav: [
     { label: "Solutions", href: "/solutions" },
     { label: "Industries", href: "/industries" },
+    { label: "Use cases", href: "/use-cases" },
     { label: "How it works", href: "/how-it-works" },
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
@@ -616,6 +625,7 @@ export const seedSiteSettings: SiteSettings = {
       title: "Company",
       links: [
         { label: "About", href: "/about" },
+        { label: "Use cases", href: "/use-cases" },
         { label: "How it works", href: "/how-it-works" },
         { label: "Contact", href: "/contact" },
         { label: "Request automation", href: "/request-automation" },
