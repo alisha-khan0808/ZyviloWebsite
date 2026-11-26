@@ -583,7 +583,7 @@ export const seedHome: HomeContent = {
 export const seedSiteSettings: SiteSettings = {
   name: "Zyvilo",
   tagline: "Your Business. On Autopilot.",
-  contactEmail: "hello@zyvilo.com",
+  contactEmail: "zyvilo.ai@gmail.com",
   phone: "",
   address: "",
   bookingUrl: "",
