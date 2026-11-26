@@ -4,6 +4,7 @@ import { Footer } from "@/components/marketing/footer";
 import { CookieConsent } from "@/components/marketing/cookie-consent";
 import { MotionProvider } from "@/components/marketing/motion-provider";
 import { AttributionCapture } from "@/components/forms/attribution";
+import { MobileCta } from "@/components/marketing/mobile-cta";
 import { getSettings } from "@/lib/content/repo";
 
 export default async function MarketingLayout({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
       <Navbar links={settings.headerNav} />
       <main id="main">{children}</main>
       <Footer settings={settings} />
+      <MobileCta />
       <CookieConsent />
       <AttributionCapture />
     </MotionProvider>

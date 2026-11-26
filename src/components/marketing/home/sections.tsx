@@ -76,7 +76,7 @@ export function CapabilitiesSection({ s }: { s: HomeSection }) {
             </div>
             <h3 className="text-xl font-bold">{title}</h3>
             <p className="mt-2 flex-1 text-muted">{plain}</p>
-            <Link href={href} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-purple">
+            <Link href={href} className="tap mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-purple sm:mt-5">
               Explore {title} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden />
             </Link>
           </Reveal>
@@ -118,7 +118,7 @@ export function WorkforceSection({ s, services }: { s: HomeSection; services: Se
           Also available:{" "}
           {extra.map((x, i) => (
             <span key={x.slug}>
-              <Link href={`/solutions/${x.slug}`} className="font-semibold text-navy hover:text-purple">
+              <Link href={`/solutions/${x.slug}`} className="tap font-semibold text-navy hover:text-purple">
                 {x.name}
               </Link>{" "}
               ({x.tagline.toLowerCase()}){i < extra.length - 1 ? " · " : ""}
@@ -202,14 +202,14 @@ export function FaqList({ faqs }: { faqs: Faq[] }) {
   return (
     <div className="mx-auto max-w-3xl divide-y divide-line rounded-3xl border border-line bg-white">
       {faqs.map((f) => (
-        <details key={f.id} className="group px-6 py-5 [&_summary::-webkit-details-marker]:hidden">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg font-semibold text-navy">
+        <details key={f.id} className="group px-5 py-2 sm:px-6 sm:py-3 [&_summary::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-4 rounded-lg py-2 font-semibold text-navy">
             <h3 className="text-base">{f.question}</h3>
             <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-lavender text-purple transition group-open:rotate-45" aria-hidden>
               +
             </span>
           </summary>
-          <p className="mt-3 text-muted">{f.answer}</p>
+          <p className="pb-3 text-muted">{f.answer}</p>
         </details>
       ))}
     </div>
@@ -240,13 +240,13 @@ export function FinalCta({ heading, intro, cta }: { heading: string; intro?: str
   return (
     <section className="py-20 md:py-28">
       <div className="container">
-        <Reveal className="relative overflow-hidden rounded-[2.5rem] bg-navy px-6 py-16 text-center md:px-16 md:py-20">
+        <Reveal className="relative overflow-hidden rounded-[2rem] bg-navy px-5 py-12 text-center sm:rounded-[2.5rem] sm:px-6 sm:py-16 md:px-16 md:py-20">
           <div className="pointer-events-none absolute -left-20 -top-32 h-80 w-80 rounded-full bg-purple/40 blur-3xl" aria-hidden />
           <div className="pointer-events-none absolute -bottom-32 -right-10 h-80 w-80 rounded-full bg-lilac/30 blur-3xl" aria-hidden />
           <h2 className="relative text-3xl font-extrabold text-white md:text-5xl">{heading}</h2>
           {intro && <p className="relative mx-auto mt-4 max-w-xl text-lg text-white/75">{intro}</p>}
           {cta && (
-            <TrackedLink href={cta.href} event="consultation_cta_click" props={{ location: "final_cta" }} className="btn-primary relative mt-8 !px-8 !py-4 text-base">
+            <TrackedLink href={cta.href} event="consultation_cta_click" props={{ location: "final_cta" }} className="btn-primary relative mt-8 w-full !px-8 !py-4 text-base sm:w-auto">
               {cta.label} <ArrowRight className="h-4 w-4" aria-hidden />
             </TrackedLink>
           )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { ArrowDown, ArrowUp, Eye, Loader2, Plus, Trash2, X } from "lucide-react";
@@ -17,6 +17,13 @@ export function CollectionManager({ collectionSlug, items, previewPaths }: { col
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const editorRef = useRef<HTMLDivElement>(null);
+  const open = (item: Item) => {
+    setEditing(item);
+    setErrors({});
+    setMessage(null);
+    if (window.innerWidth < 1280) requestAnimationFrame(() => editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
 
   const blank = (): Item => {
     let it: Item = { published: false, sort_order: items.length + 1 };
@@ -53,11 +60,7 @@ export function CollectionManager({ collectionSlug, items, previewPaths }: { col
       <div>
         <button
           className="btn-primary mb-4 w-full !py-2"
-          onClick={() => {
-            setEditing(blank());
-            setErrors({});
-            setMessage(null);
-          }}
+          onClick={() => open(blank())}
         >
           <Plus className="h-4 w-4" aria-hidden /> New {def.singular}
         </button>
@@ -65,11 +68,7 @@ export function CollectionManager({ collectionSlug, items, previewPaths }: { col
           {items.map((it) => (
             <li key={it.id as string}>
               <button
-                onClick={() => {
-                  setEditing(it);
-                  setErrors({});
-                  setMessage(null);
-                }}
+                onClick={() => open(it)}
                 className={clsx("flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm hover:bg-lavender/40", editing?.id === it.id && "bg-lavender/60")}
               >
                 <span className="truncate font-medium">{String(getPath(it, def.titleField) || "(untitled)")}</span>
@@ -84,7 +83,7 @@ export function CollectionManager({ collectionSlug, items, previewPaths }: { col
       </div>
 
       {editing ? (
-        <div className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+        <div ref={editorRef} className="scroll-mt-4 rounded-2xl border border-line bg-white p-4 sm:p-6">
           <div className="mb-5 flex items-center justify-between gap-3">
             <h2 className="text-lg font-bold">{editing.id ? `Edit ${def.singular}` : `New ${def.singular}`}</h2>
             <button onClick={() => setEditing(null)} className="btn-ghost !p-2" aria-label="Close editor">
@@ -96,7 +95,7 @@ export function CollectionManager({ collectionSlug, items, previewPaths }: { col
               <FieldEditor key={f.key} field={f} value={getPath(editing, f.key)} error={errors[f.key]} onChange={(v) => setEditing((e) => setPath(e!, f.key, v))} />
             ))}
           </div>
-          <div className="sticky bottom-0 -mx-5 mt-6 flex flex-wrap items-center gap-2 border-t border-line bg-white px-5 pt-4 sm:-mx-6 sm:px-6">
+          <div className="sticky bottom-0 -mx-4 mt-6 flex flex-wrap items-center gap-2 border-t border-line bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:-mx-6 sm:px-6 sm:pt-4">
             <button className="btn-primary !py-2" onClick={save} disabled={pending}>
               {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />} Save
             </button>

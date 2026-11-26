@@ -120,16 +120,16 @@ export function QuickEnquiryForm({ industries, services }: Props) {
         <textarea className="input min-h-[140px]" value={v.message} onChange={(e) => set("message", e.target.value)} placeholder="e.g. We miss WhatsApp enquiries after 7pm and want them answered and booked automatically." {...a11y("message", errors.message, undefined, true)} />
       </Field>
       <div className="space-y-3">
-        <label className="flex items-start gap-3 text-sm">
-          <input type="checkbox" className="mt-0.5 h-4 w-4 accent-purple" checked={v.privacy_consent} onChange={(e) => set("privacy_consent", e.target.checked)} {...a11y("privacy_consent", errors.privacy_consent, undefined, true)} />
+        <label className="flex cursor-pointer items-start gap-3 py-1 text-sm">
+          <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-purple sm:h-4 sm:w-4" checked={v.privacy_consent} onChange={(e) => set("privacy_consent", e.target.checked)} {...a11y("privacy_consent", errors.privacy_consent, undefined, true)} />
           <span>
             I agree that Zyvilo may use these details to respond to my enquiry, as described in the{" "}
             <Link href="/privacy" className="text-purple underline" target="_blank">privacy notice</Link>. <span className="text-purple">*</span>
           </span>
         </label>
         {errors.privacy_consent && <p id="privacy_consent-error" role="alert" className="text-xs font-medium text-red-600">{errors.privacy_consent}</p>}
-        <label className="flex items-start gap-3 text-sm text-muted">
-          <input type="checkbox" className="mt-0.5 h-4 w-4 accent-purple" checked={v.marketing_consent} onChange={(e) => set("marketing_consent", e.target.checked)} />
+        <label className="flex cursor-pointer items-start gap-3 py-1 text-sm text-muted">
+          <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-purple sm:h-4 sm:w-4" checked={v.marketing_consent} onChange={(e) => set("marketing_consent", e.target.checked)} />
           <span>Send me occasional updates about Zyvilo (optional — unsubscribe any time).</span>
         </label>
       </div>

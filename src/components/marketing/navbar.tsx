@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
@@ -12,6 +12,12 @@ export function Navbar({ links }: { links: Cta[] }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const barRef = useRef<HTMLDivElement>(null);
+
+  // Expose the bar height so the full-screen mobile menu starts right below it.
+  useEffect(() => {
+    if (open && barRef.current) document.documentElement.style.setProperty("--nav-h", `${barRef.current.getBoundingClientRect().bottom}px`);
+  }, [open, scrolled]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -25,8 +31,18 @@ export function Navbar({ links }: { links: Cta[] }) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onResize = () => window.innerWidth >= 1024 && setOpen(false);
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
+    // Stop the page scrolling behind the open menu (html + body for iOS Safari).
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+    };
   }, [open]);
 
   return (
@@ -35,8 +51,10 @@ export function Navbar({ links }: { links: Cta[] }) {
         Skip to content
       </a>
       <div
+        ref={barRef}
         className={clsx(
           "transition-all duration-300",
+          open && "!bg-bg",
           scrolled ? "border-b border-line/80 bg-bg/85 py-2.5 backdrop-blur-xl" : "bg-transparent py-4 md:py-5",
         )}
       >
@@ -79,17 +97,17 @@ export function Navbar({ links }: { links: Cta[] }) {
         </nav>
       </div>
       {open && (
-        <div id="mobile-menu" className="border-b border-line bg-bg/95 backdrop-blur-xl lg:hidden">
-          <ul className="container flex flex-col gap-1 py-4">
+        <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-[var(--nav-h,64px)] overflow-y-auto overscroll-contain border-t border-line bg-bg lg:hidden">
+          <ul className="container flex flex-col gap-1 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
             {links.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-lavender">
+                <Link href={l.href} onClick={() => setOpen(false)} className="block rounded-xl px-3 py-3.5 text-lg font-medium hover:bg-lavender">
                   {l.label}
                 </Link>
               </li>
             ))}
             <li className="pt-2">
-              <Link href="/request-automation" className="btn-primary w-full">
+              <Link href="/request-automation" onClick={() => setOpen(false)} className="btn-primary w-full">
                 Automate My Business <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             </li>

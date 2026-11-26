@@ -20,7 +20,7 @@ export default async function ContactPage() {
       <PageHero eyebrow="Contact" title="Tell us what you need" intro="A quick message is all it takes. We'll reply with next steps." crumbs={[{ label: "Contact", href: "/contact" }]} />
       <section className="pb-24">
         <div className="container grid gap-8 lg:grid-cols-[1.5fr_1fr]">
-          <div className="card p-6 sm:p-8">
+          <div className="card p-4 sm:p-8">
             <QuickEnquiryForm industries={industries.map((i) => i.name)} services={services.map((s) => `${s.name} — ${s.tagline}`)} />
           </div>
           <aside className="space-y-5">

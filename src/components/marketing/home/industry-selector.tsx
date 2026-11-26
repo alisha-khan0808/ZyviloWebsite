@@ -23,7 +23,7 @@ export function IndustrySelector({ industries }: { industries: Industry[] }) {
             <label
               key={i.slug}
               className={clsx(
-                "flex cursor-pointer items-center gap-3 rounded-2xl border px-3.5 py-3 text-sm font-semibold transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-purple",
+                "flex min-h-[48px] cursor-pointer items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-sm font-semibold sm:gap-3 sm:px-3.5 sm:py-3 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-purple",
                 i.slug === ind.slug ? "border-purple bg-white text-purple shadow-card" : "border-line bg-white/60 text-navy/80 hover:border-lilac",
               )}
             >
@@ -45,10 +45,10 @@ export function IndustrySelector({ industries }: { industries: Industry[] }) {
         </div>
       </fieldset>
 
-      <div className="card p-5 sm:p-8" aria-live="polite">
+      <div className="card p-4 sm:p-8" aria-live="polite">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-2xl font-bold">{ind.name}</h3>
-          <Link href={`/industries/${ind.slug}`} className="text-sm font-semibold text-purple hover:underline">
+          <Link href={`/industries/${ind.slug}`} className="tap text-sm font-semibold text-purple hover:underline">
             View {ind.name} page →
           </Link>
         </div>
@@ -72,7 +72,7 @@ export function IndustrySelector({ industries }: { industries: Industry[] }) {
         <Link
           href={`/request-automation?industry=${encodeURIComponent(ind.slug)}`}
           onClick={() => track("consultation_cta_click", { location: "industry_selector", industry: ind.slug })}
-          className="btn-primary mt-8"
+          className="btn-primary mt-8 w-full sm:w-auto"
         >
           Build This for My Business <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>

@@ -196,9 +196,9 @@ export function DiscoveryWizard({ industries, prefill }: Props) {
   const industryOptions = [...industries.map((i) => i.name).filter((n) => n !== "Other"), "Other"];
 
   return (
-    <div className="card relative overflow-hidden">
+    <div className="card relative">
       {/* Progress */}
-      <div className="border-b border-line bg-bg/60 px-5 py-5 sm:px-8">
+      <div className="rounded-t-3xl border-b border-line bg-bg/60 px-4 py-4 sm:px-8 sm:py-5">
         <ol className="flex items-center gap-2" aria-label="Progress">
           {STEPS.map((s, i) => (
             <li key={s.short} className="flex flex-1 items-center gap-2">
@@ -228,7 +228,7 @@ export function DiscoveryWizard({ industries, prefill }: Props) {
           if (step < 3) next();
           else submit();
         }}
-        className="relative space-y-6 p-5 sm:p-8"
+        className="relative space-y-6 p-4 sm:p-8"
       >
         <Honeypot value={hp} onChange={setHp} />
         <div>
@@ -340,16 +340,16 @@ export function DiscoveryWizard({ industries, prefill }: Props) {
           <div className="space-y-6">
             <Review d={d} onEdit={go} />
             <div className="space-y-3 rounded-2xl bg-lavender/50 p-4">
-              <label className="flex items-start gap-3 text-sm">
-                <input type="checkbox" className="mt-0.5 h-4 w-4 accent-purple" checked={d.privacy_consent} onChange={(e) => set("privacy_consent", e.target.checked)} {...a11y("privacy_consent", errors.privacy_consent, undefined, true)} />
+              <label className="flex cursor-pointer items-start gap-3 py-1 text-sm">
+                <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-purple sm:h-4 sm:w-4" checked={d.privacy_consent} onChange={(e) => set("privacy_consent", e.target.checked)} {...a11y("privacy_consent", errors.privacy_consent, undefined, true)} />
                 <span>
                   I agree that Zyvilo may use these details to respond to my request, as described in the{" "}
                   <Link href="/privacy" target="_blank" className="text-purple underline">privacy notice</Link>. <span className="text-purple">*</span>
                 </span>
               </label>
               {errors.privacy_consent && <p id="privacy_consent-error" role="alert" className="text-xs font-medium text-red-600">{errors.privacy_consent}</p>}
-              <label className="flex items-start gap-3 text-sm text-muted">
-                <input type="checkbox" className="mt-0.5 h-4 w-4 accent-purple" checked={d.marketing_consent} onChange={(e) => set("marketing_consent", e.target.checked)} />
+              <label className="flex cursor-pointer items-start gap-3 py-1 text-sm text-muted">
+                <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-purple sm:h-4 sm:w-4" checked={d.marketing_consent} onChange={(e) => set("marketing_consent", e.target.checked)} />
                 <span>Send me occasional updates about Zyvilo (optional — unsubscribe any time).</span>
               </label>
             </div>
@@ -359,22 +359,24 @@ export function DiscoveryWizard({ industries, prefill }: Props) {
 
         <FormError message={formError} />
 
-        <div className="flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:justify-between">
+        {/* Sticks to the bottom of the screen on phones so Continue is always in reach. */}
+        <div className="sticky bottom-0 z-10 -mx-4 -mb-4 flex gap-3 rounded-b-3xl border-t sm:mb-0 sm:rounded-none border-line bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:static sm:mx-0 sm:justify-between sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-6 sm:backdrop-blur-none">
           {step > 0 ? (
-            <button type="button" className="btn-secondary" onClick={() => go(step - 1)}>
+            <button type="button" className="btn-secondary shrink-0 !px-4 sm:!px-5" onClick={() => go(step - 1)}>
               <ArrowLeft className="h-4 w-4" aria-hidden /> Back
             </button>
           ) : (
             <span className="hidden text-xs text-muted sm:block sm:self-center">Your answers are saved in this browser tab until you submit.</span>
           )}
           {step < 3 ? (
-            <button type="submit" className="btn-primary">
+            <button type="submit" className="btn-primary flex-1 sm:flex-none">
               Continue <ArrowRight className="h-4 w-4" aria-hidden />
             </button>
           ) : (
-            <button type="submit" className="btn-primary" disabled={submitting}>
+            <button type="submit" className="btn-primary flex-1 sm:flex-none" disabled={submitting}>
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Send className="h-4 w-4" aria-hidden />}
-              {submitting ? "Submitting…" : "Submit my automation brief"}
+              <span className="sm:hidden">{submitting ? "Submitting…" : "Submit brief"}</span>
+              <span className="hidden sm:inline">{submitting ? "Submitting…" : "Submit my automation brief"}</span>
             </button>
           )}
         </div>
@@ -433,7 +435,7 @@ function Review({ d, onEdit }: { d: Data; onEdit: (step: number) => void }) {
         <section key={r.title} className="rounded-2xl border border-line p-4 sm:p-5">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="font-bold">{r.title}</h3>
-            <button type="button" onClick={() => onEdit(r.step)} className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-sm font-semibold text-purple hover:bg-lavender">
+            <button type="button" onClick={() => onEdit(r.step)} className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 text-sm font-semibold text-purple hover:bg-lavender sm:min-h-0 sm:px-2 sm:py-1">
               <Pencil className="h-3.5 w-3.5" aria-hidden /> Edit <span className="sr-only">{r.title}</span>
             </button>
           </div>

@@ -43,33 +43,46 @@ export default async function LeadsPage({ searchParams }: { searchParams: LeadFi
       />
       {searchParams.deleted && <p className="mb-4 rounded-xl bg-emerald-50 px-4 py-2 text-sm text-emerald-800">Lead deleted.</p>}
 
-      <form className="mb-6 grid gap-3 rounded-2xl border border-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-6" role="search">
-        <div className="relative sm:col-span-2">
-          <label htmlFor="q" className="sr-only">Search</label>
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
-          <input id="q" name="q" defaultValue={searchParams.q} placeholder="Name, company, email, reference" className="input pl-9" />
-        </div>
-        <Select name="status" label="Status" value={searchParams.status} options={[["open", "All open"], ...LEAD_STATUSES.map((s) => [s, STATUS_LABELS[s]] as [string, string])]} />
-        <Select name="industry" label="Industry" value={searchParams.industry} options={industries.map((i) => [i, i])} />
-        <Select name="source" label="Source" value={searchParams.source} options={sources.map((s) => [s, s])} />
-        <Select name="owner" label="Owner" value={searchParams.owner} options={[["unassigned", "Unassigned"], ...team.map((t) => [t.id, t.display_name] as [string, string])]} />
-        <input name="service" defaultValue={searchParams.service} placeholder="Service (e.g. Voice)" aria-label="Service" className="input" />
-        <Select name="priority" label="Urgency" value={searchParams.priority} options={LEAD_PRIORITIES.map((p) => [p, p])} />
-        <Select name="timeline" label="Timeline" value={searchParams.timeline} options={TIMELINES.map((p) => [p, p])} />
-        <Select name="budget" label="Budget" value={searchParams.budget} options={BUDGET_RANGES.map((p) => [p, p])} />
-        <input type="date" name="from" defaultValue={searchParams.from} aria-label="From date" className="input" />
-        <input type="date" name="to" defaultValue={searchParams.to} aria-label="To date" className="input" />
-        <Select name="sort" label="Sort" value={searchParams.sort} placeholder="Newest first" options={[["oldest", "Oldest first"], ["company", "Company A–Z"], ["priority", "Urgency"]]} />
-        <div className="flex gap-2 lg:col-span-2">
-          <button className="btn-primary flex-1 !py-2">Apply</button>
-          <Link href="/admin/leads" className="btn-secondary !py-2">Reset</Link>
-        </div>
-      </form>
+      <details className="group mb-6 rounded-2xl border border-line bg-white md:hidden" open={activeFilters > 0 ? true : undefined}>
+        <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between px-4 text-sm font-semibold">
+          Search & filters{activeFilters ? ` (${activeFilters})` : ""}
+          <span className="text-purple transition group-open:rotate-45" aria-hidden>+</span>
+        </summary>
+        <div className="px-4 pb-4"><Filters idPrefix="m-" searchParams={searchParams} industries={industries} sources={sources} team={team} /></div>
+      </details>
+      <div className="mb-6 hidden md:block"><Filters idPrefix="d-" searchParams={searchParams} industries={industries} sources={sources} team={team} /></div>
+
 
       {rows.length === 0 ? (
         <EmptyState title={all.length ? "No leads match these filters" : "No leads yet"} body={all.length ? "Try widening the date range or clearing filters." : "Website submissions appear here as soon as they arrive."} />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-white">
+        <>
+        {/* Phones: one card per lead */}
+        <ul className="space-y-3 md:hidden">
+          {rows.map((l) => (
+            <li key={l.id}>
+              <Link href={`/admin/leads/${l.id}`} className="block rounded-2xl border border-line bg-white p-4 active:bg-lavender/40">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold text-navy">{l.company || l.contact_name}</span>
+                    <span className="block truncate text-xs text-muted">
+                      {l.contact_name} · {l.industry ?? "—"} · {l.form_type === "discovery" ? "Brief" : "Quick"}
+                    </span>
+                  </span>
+                  <StatusBadge status={l.status} />
+                </div>
+                {leadServices(l).length > 0 && <p className="mt-2 line-clamp-2 text-sm text-navy/80">{leadServices(l).join(", ")}</p>}
+                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+                  <PriorityBadge priority={l.priority} />
+                  <span>{new Date(l.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</span>
+                  <span>{l.source}</span>
+                  <span>{l.owner_id ? names.get(l.owner_id) ?? "—" : "Unassigned"}</span>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto rounded-2xl border border-line bg-white md:block">
           <table className="w-full min-w-[900px] text-left text-sm">
             <thead className="border-b border-line bg-bg text-xs uppercase tracking-wider text-muted">
               <tr>
@@ -104,6 +117,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: LeadFi
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {pages > 1 && (
@@ -127,5 +141,44 @@ function Select({ name, label, value, options, placeholder }: { name: string; la
         <option key={v} value={v}>{l}</option>
       ))}
     </select>
+  );
+}
+
+function Filters({
+  idPrefix,
+  searchParams,
+  industries,
+  sources,
+  team,
+}: {
+  idPrefix: string;
+  searchParams: LeadFilters;
+  industries: string[];
+  sources: string[];
+  team: { id: string; display_name: string }[];
+}) {
+  return (
+    <form className="grid gap-3 sm:grid-cols-2 md:rounded-2xl md:border md:border-line md:bg-white md:p-4 lg:grid-cols-6" role="search">
+      <div className="relative sm:col-span-2">
+        <label htmlFor={`${idPrefix}q`} className="sr-only">Search</label>
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
+        <input id={`${idPrefix}q`} name="q" defaultValue={searchParams.q} placeholder="Name, company, email, reference" className="input pl-9" />
+      </div>
+      <Select name="status" label="Status" value={searchParams.status} options={[["open", "All open"], ...LEAD_STATUSES.map((s) => [s, STATUS_LABELS[s]] as [string, string])]} />
+      <Select name="industry" label="Industry" value={searchParams.industry} options={industries.map((i) => [i, i])} />
+      <Select name="source" label="Source" value={searchParams.source} options={sources.map((s) => [s, s])} />
+      <Select name="owner" label="Owner" value={searchParams.owner} options={[["unassigned", "Unassigned"], ...team.map((t) => [t.id, t.display_name] as [string, string])]} />
+      <input name="service" defaultValue={searchParams.service} placeholder="Service (e.g. Voice)" aria-label="Service" className="input" />
+      <Select name="priority" label="Urgency" value={searchParams.priority} options={LEAD_PRIORITIES.map((p) => [p, p])} />
+      <Select name="timeline" label="Timeline" value={searchParams.timeline} options={TIMELINES.map((p) => [p, p])} />
+      <Select name="budget" label="Budget" value={searchParams.budget} options={BUDGET_RANGES.map((p) => [p, p])} />
+      <input type="date" name="from" defaultValue={searchParams.from} aria-label="From date" className="input" />
+      <input type="date" name="to" defaultValue={searchParams.to} aria-label="To date" className="input" />
+      <Select name="sort" label="Sort" value={searchParams.sort} placeholder="Newest first" options={[["oldest", "Oldest first"], ["company", "Company A–Z"], ["priority", "Urgency"]]} />
+      <div className="flex gap-2 lg:col-span-2">
+        <button className="btn-primary flex-1 !py-2">Apply</button>
+        <Link href="/admin/leads" className="btn-secondary !py-2">Reset</Link>
+      </div>
+    </form>
   );
 }

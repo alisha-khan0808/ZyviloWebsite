@@ -119,7 +119,7 @@ export function WorkflowDiagram({ steps, title, autoplay = false, loop = false, 
           })}
         </ol>
 
-        <figcaption className="mt-5 flex flex-col gap-4 rounded-2xl border border-line bg-white/80 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <figcaption className="mt-4 flex flex-col gap-3 rounded-2xl border border-line bg-white/80 p-3.5 sm:mt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-4">
           <div aria-live="polite" className="min-h-[3rem]">
             <p className="text-xs font-semibold uppercase tracking-wider text-purple">
               Step {focus + 1} of {n} · {STEP_META[current.kind].label}
@@ -129,7 +129,7 @@ export function WorkflowDiagram({ steps, title, autoplay = false, loop = false, 
             </p>
           </div>
           {controls && (
-            <div className="flex shrink-0 gap-2">
+            <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex">
               {playing ? (
                 <button type="button" className="btn-secondary !px-4 !py-2" onClick={() => setPlaying(false)}>
                   <Pause className="h-4 w-4" aria-hidden /> Pause
@@ -147,8 +147,8 @@ export function WorkflowDiagram({ steps, title, autoplay = false, loop = false, 
         </figcaption>
       </figure>
 
-      <details className="mt-3 text-sm text-muted">
-        <summary className="cursor-pointer rounded font-medium text-navy/80 hover:text-purple">Read this workflow as text</summary>
+      <details className="mt-1 text-sm text-muted sm:mt-3">
+        <summary className="tap cursor-pointer rounded font-medium text-navy/80 hover:text-purple">Read this workflow as text</summary>
         <ol className="mt-2 list-decimal space-y-1 pl-5">
           {steps.map((s, i) => (
             <li key={i}>

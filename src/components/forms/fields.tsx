@@ -82,7 +82,7 @@ export function ChipGroup({
             <label
               key={opt}
               className={clsx(
-                "inline-flex cursor-pointer select-none items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-purple",
+                "inline-flex min-h-[44px] cursor-pointer select-none items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition sm:min-h-0 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-purple",
                 on ? "border-purple bg-purple text-white" : "border-line bg-white text-navy hover:border-lilac",
               )}
             >
