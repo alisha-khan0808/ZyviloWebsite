@@ -9,7 +9,6 @@ import { WorkflowDiagram } from "@/components/workflows/workflow-diagram";
 import { listServices } from "@/lib/content/repo";
 import type { Service } from "@/types";
 
-export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "AI Solutions — Agents, Teams & End-to-End Automation",

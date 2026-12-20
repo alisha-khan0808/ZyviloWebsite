@@ -8,3 +8,8 @@ out/
 *.tsbuildinfo
 .vercel
 .netlify
+
+# Cloudflare / OpenNext
+.open-next/
+.wrangler/
+.dev.vars

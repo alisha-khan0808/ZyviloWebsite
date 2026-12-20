@@ -18,7 +18,6 @@ import { getHome, getSettings, listFaqs, listIndustries, listServices, listTesti
 import { SITE_URL } from "@/lib/config";
 import type { HomeSection } from "@/types";
 
-export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();

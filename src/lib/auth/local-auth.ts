@@ -2,7 +2,7 @@
 // Supabase Auth replaces this entirely when Supabase is configured.
 import "server-only";
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { localStore } from "@/lib/data/local-store";
+import { local } from "@/lib/data";
 import type { Profile } from "@/types";
 
 export const LOCAL_SESSION_COOKIE = "zy_session";
@@ -57,9 +57,9 @@ export async function ensureBootstrapOwner() {
   const email = process.env.LOCAL_ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.LOCAL_ADMIN_PASSWORD;
   if (!email || !password) return;
-  const existing = await localStore.first<Profile>("profiles", { email });
+  const existing = await local().first<Profile>("profiles", { email });
   if (existing) return;
-  await localStore.insert<Profile>("profiles", {
+  await local().insert<Profile>("profiles", {
     email,
     display_name: "Owner",
     role: "owner",

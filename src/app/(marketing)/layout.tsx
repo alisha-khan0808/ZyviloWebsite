@@ -7,9 +7,12 @@ import { AttributionCapture } from "@/components/forms/attribution";
 import { MobileCta } from "@/components/marketing/mobile-cta";
 import { getSettings } from "@/lib/content/repo";
 
+// Rendered per request so CMS edits appear immediately on any host (no ISR cache to configure on Cloudflare).
+export const dynamic = "force-dynamic";
+
 export default async function MarketingLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSettings();
-  const preview = draftMode().isEnabled;
+  const preview = (await draftMode()).isEnabled;
   return (
     <MotionProvider>
       {preview && (

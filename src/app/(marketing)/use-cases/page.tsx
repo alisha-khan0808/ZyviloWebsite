@@ -4,7 +4,6 @@ import { Section } from "@/components/ui/section";
 import { FinalCta, UseCaseGrid } from "@/components/marketing/home/sections";
 import { listUseCases } from "@/lib/content/repo";
 
-export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "AI Automation Use Cases",

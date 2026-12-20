@@ -5,7 +5,8 @@ import { getSettings } from "@/lib/content/repo";
 
 export const metadata: Metadata = { title: "Thank you", robots: { index: false, follow: false } };
 
-export default async function ThankYouPage({ searchParams }: { searchParams: { ref?: string } }) {
+export default async function ThankYouPage(props: { searchParams: Promise<{ ref?: string }> }) {
+  const searchParams = await props.searchParams;
   const settings = await getSettings();
   // Only the opaque reference code is shown — never lead details.
   const ref = typeof searchParams.ref === "string" && /^ZY-[A-Z0-9-]{8,20}$/.test(searchParams.ref) ? searchParams.ref : null;

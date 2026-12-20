@@ -4,23 +4,28 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { isSupabaseConfigured } from "@/lib/config";
 import { createUserClient } from "@/lib/supabase/server";
-import { localStore } from "@/lib/data/local-store";
+import { local } from "@/lib/data";
 import type { Profile, Session } from "@/types";
 import { can, type Permission } from "./permissions";
 import { LOCAL_SESSION_COOKIE, verifySession } from "./local-auth";
 
 export const getSession = cache(async (): Promise<Session | null> => {
   if (isSupabaseConfigured()) {
-    const supabase = createUserClient();
+    const supabase = await createUserClient();
     const { data } = await supabase.auth.getUser();
     if (!data.user) return null;
     const { data: profile } = await supabase.from("profiles").select("*").eq("id", data.user.id).maybeSingle<Profile>();
     if (!profile?.active) return null;
     return { userId: profile.id, email: profile.email, displayName: profile.display_name, role: profile.role };
   }
-  const uid = verifySession(cookies().get(LOCAL_SESSION_COOKIE)?.value);
+  const uid = verifySession((await cookies()).get(LOCAL_SESSION_COOKIE)?.value);
   if (!uid) return null;
-  const profile = await localStore.first<Profile>("profiles", { id: uid });
+  let profile: Profile | null;
+  try {
+    profile = await local().first<Profile>("profiles", { id: uid });
+  } catch {
+    return null; // no database available (e.g. Cloudflare without Supabase)
+  }
   if (!profile?.active) return null;
   return { userId: profile.id, email: profile.email, displayName: profile.display_name, role: profile.role };
 });

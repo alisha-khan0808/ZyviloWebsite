@@ -10,7 +10,7 @@ export const metadata = { title: "Media" };
 
 export default async function MediaPage() {
   await requirePage("content:write");
-  const items = await userStore().list<MediaRow>("media", { order: { column: "created_at", ascending: false } });
+  const items = await (await userStore()).list<MediaRow>("media", { order: { column: "created_at", ascending: false } });
   return (
     <>
       <Link href="/admin/content" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-purple">

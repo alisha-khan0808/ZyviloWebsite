@@ -8,7 +8,6 @@ import { IndustrySelector } from "@/components/marketing/home/industry-selector"
 import { FinalCta } from "@/components/marketing/home/sections";
 import { listIndustries } from "@/lib/content/repo";
 
-export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "AI Automation by Industry",

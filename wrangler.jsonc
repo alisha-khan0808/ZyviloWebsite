@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Cloudflare Worker that serves the whole Next.js app (built by `opennextjs-cloudflare build`).
+  "name": "zyvilo-website",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    // Self-reference used by the OpenNext adapter; must match "name" above.
+    { "binding": "WORKER_SELF_REFERENCE", "service": "zyvilo-website" }
+  ],
+  // Retries pending new-lead notification emails (see worker.ts → /api/cron/notifications).
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "observability": { "enabled": true }
+  // Secrets (SUPABASE_SERVICE_ROLE_KEY, CRON_SECRET, RESEND_API_KEY, …) are set with
+  // `npx wrangler secret put <NAME>` or in the Cloudflare dashboard — never in this file.
+}

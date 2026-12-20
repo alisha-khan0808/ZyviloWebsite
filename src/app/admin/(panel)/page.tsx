@@ -12,7 +12,8 @@ import { StatusBadge } from "@/components/admin/status-badge";
 
 export const metadata = { title: "Overview" };
 
-export default async function AdminOverview({ searchParams }: { searchParams: { denied?: string } }) {
+export default async function AdminOverview(props: { searchParams: Promise<{ denied?: string }> }) {
+  const searchParams = await props.searchParams;
   const session = await requirePage();
   if (!can(session.role, "analytics:read")) redirect("/admin/content");
   const leads = await loadLeads();

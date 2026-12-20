@@ -22,7 +22,8 @@ const SOLUTION_TYPE: Record<string, string> = {
   "zyvilo-insights": "Workflow",
 };
 
-export default async function RequestAutomationPage({ searchParams }: { searchParams: { industry?: string; solution?: string } }) {
+export default async function RequestAutomationPage(props: { searchParams: Promise<{ industry?: string; solution?: string }> }) {
+  const searchParams = await props.searchParams;
   const industries = await listIndustries();
   const industry = industries.find((i) => i.slug === searchParams.industry)?.name;
   const solutionSlug = typeof searchParams.solution === "string" && SOLUTION_TYPE[searchParams.solution] ? searchParams.solution : undefined;

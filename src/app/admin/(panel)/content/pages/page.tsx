@@ -11,7 +11,7 @@ export const metadata = { title: "Homepage" };
 
 export default async function HomePageEditor() {
   await requirePage("content:write");
-  const page = await userStore().first<PageRow>("pages", { slug: "home" });
+  const page = await (await userStore()).first<PageRow>("pages", { slug: "home" });
   const draft = page?.draft_json ?? seedHome;
   const dirty = JSON.stringify(page?.draft_json) !== JSON.stringify(page?.published_json);
   return (

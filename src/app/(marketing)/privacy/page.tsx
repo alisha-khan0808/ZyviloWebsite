@@ -41,7 +41,7 @@ export default async function PrivacyPage() {
       </p>
       <h2>Who processes it</h2>
       <p>
-        Your information is stored with our database and hosting providers (for example Supabase and Vercel) and our transactional email provider, under
+        Your information is stored with our database and hosting providers (for example Supabase and Cloudflare) and our transactional email provider, under
         agreements that require them to protect it. We do not sell your information.
       </p>
       <h2>How long we keep it</h2>

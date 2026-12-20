@@ -11,8 +11,8 @@ export function createAnonClient(): SupabaseClient {
 }
 
 /** Cookie-bound client acting as the signed-in admin user; RLS policies apply. */
-export function createUserClient(): SupabaseClient {
-  const store = cookies();
+export async function createUserClient(): Promise<SupabaseClient> {
+  const store = await cookies();
   return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     cookies: {
       getAll: () => store.getAll(),

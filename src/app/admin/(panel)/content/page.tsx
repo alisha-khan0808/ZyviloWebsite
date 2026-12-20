@@ -7,9 +7,10 @@ import { PageTitle } from "@/components/admin/shell";
 
 export const metadata = { title: "Content" };
 
-export default async function ContentHome({ searchParams }: { searchParams: { denied?: string } }) {
+export default async function ContentHome(props: { searchParams: Promise<{ denied?: string }> }) {
+  const searchParams = await props.searchParams;
   await requirePage("content:write");
-  const store = userStore();
+  const store = await userStore();
   const counts = await Promise.all(
     COLLECTIONS.map(async (c) => {
       const rows = await store.list<{ published: boolean }>(c.key);

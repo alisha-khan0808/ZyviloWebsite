@@ -41,7 +41,7 @@ export async function saveItemAction(collectionSlug: string, id: string | null, 
     if (!def) return { ok: false, error: "Unknown collection" };
     const { row, errors, ok } = validateItem(def, input);
     if (!ok) return { ok: false, errors, error: "Please fix the highlighted fields." };
-    const store = userStore();
+    const store = await userStore();
     if ("slug" in row) {
       const clash = await store.first<{ id: string }>(def.key, { slug: row.slug as string });
       if (clash && clash.id !== id) return { ok: false, errors: { slug: "This slug is already used" } };
@@ -61,7 +61,7 @@ export async function deleteItemAction(collectionSlug: string, id: string): Prom
     const session = await requireAction("content:write");
     const def = getCollection(collectionSlug);
     if (!def) return { ok: false, error: "Unknown collection" };
-    await userStore().remove(def.key, { id });
+    await (await userStore()).remove(def.key, { id });
     await audit(session.userId, "content.delete", def.key, id);
     refreshSite();
     return { ok: true };
@@ -98,7 +98,7 @@ export async function saveHomeDraftAction(content: HomeContent): Promise<CmsResu
   return run(async () => {
     const session = await requireAction("content:write");
     const parsed = homeSchema.parse(content);
-    await userStore().update("pages", { slug: "home" }, { draft_json: parsed, updated_by: session.userId });
+    await (await userStore()).update("pages", { slug: "home" }, { draft_json: parsed, updated_by: session.userId });
     await audit(session.userId, "content.draft", "pages", "home");
     return { ok: true };
   });
@@ -108,7 +108,7 @@ export async function publishHomeAction(content: HomeContent): Promise<CmsResult
   return run(async () => {
     const session = await requireAction("content:write");
     const parsed = homeSchema.parse(content);
-    await userStore().update("pages", { slug: "home" }, { draft_json: parsed, published_json: parsed, published_at: new Date().toISOString(), updated_by: session.userId });
+    await (await userStore()).update("pages", { slug: "home" }, { draft_json: parsed, published_json: parsed, published_at: new Date().toISOString(), updated_by: session.userId });
     await audit(session.userId, "content.publish", "pages", "home");
     refreshSite();
     return { ok: true };
@@ -118,7 +118,7 @@ export async function publishHomeAction(content: HomeContent): Promise<CmsResult
 export async function discardHomeDraftAction(): Promise<CmsResult> {
   return run(async () => {
     const session = await requireAction("content:write");
-    const store = userStore();
+    const store = await userStore();
     const page = await store.first<PageRow>("pages", { slug: "home" });
     if (page) await store.update("pages", { slug: "home" }, { draft_json: page.published_json, updated_by: session.userId });
     return { ok: true };
@@ -145,7 +145,7 @@ export async function saveSiteSettingsAction(input: unknown): Promise<CmsResult>
   return run(async () => {
     const session = await requireAction("content:write");
     const value = settingsSchema.parse(input);
-    await userStore().upsert("site_settings", { key: "site", value_json: value, is_public: true, updated_by: session.userId }, "key");
+    await (await userStore()).upsert("site_settings", { key: "site", value_json: value, is_public: true, updated_by: session.userId }, "key");
     await audit(session.userId, "settings.update", "site_settings", "site");
     refreshSite();
     return { ok: true };
@@ -156,7 +156,7 @@ export async function saveNotificationSettingsAction(recipients: string[]): Prom
   return run(async () => {
     const session = await requireAction("settings:write");
     const list = z.array(z.string().trim().toLowerCase().email()).max(10).parse(recipients.filter(Boolean));
-    await userStore().upsert("site_settings", { key: "notifications", value_json: { notificationRecipients: list }, is_public: false, updated_by: session.userId }, "key");
+    await (await userStore()).upsert("site_settings", { key: "notifications", value_json: { notificationRecipients: list }, is_public: false, updated_by: session.userId }, "key");
     await audit(session.userId, "settings.notifications", "site_settings", "notifications", { count: list.length });
     return { ok: true };
   });
@@ -183,7 +183,7 @@ export async function inviteMemberAction(input: { email: string; display_name: s
       .object({ email: z.string().trim().toLowerCase().email(), display_name: z.string().trim().min(1).max(80), role: roleEnum, password: z.string().optional() })
       .parse(input);
     if (!canAssignRole(session.role, d.role)) return { ok: false, error: "Only an owner can grant the owner role." };
-    const existing = await userStore().first<Profile>("profiles", { email: d.email });
+    const existing = await (await userStore()).first<Profile>("profiles", { email: d.email });
     if (existing) return { ok: false, error: "A team member with this email already exists." };
 
     if (isSupabaseConfigured()) {
@@ -194,7 +194,7 @@ export async function inviteMemberAction(input: { email: string; display_name: s
       await serviceStore().insert("profiles", { id: data.user.id, email: d.email, display_name: d.display_name, role: d.role, active: true });
     } else {
       if (!d.password || d.password.length < 10) return { ok: false, error: "Set a temporary password of at least 10 characters (local mode)." };
-      await userStore().insert("profiles", { email: d.email, display_name: d.display_name, role: d.role, active: true, password_hash: hashPassword(d.password) });
+      await (await userStore()).insert("profiles", { email: d.email, display_name: d.display_name, role: d.role, active: true, password_hash: hashPassword(d.password) });
     }
     await audit(session.userId, "team.invite", "profile", null, { role: d.role });
     revalidatePath("/admin/settings");
@@ -205,7 +205,7 @@ export async function inviteMemberAction(input: { email: string; display_name: s
 export async function updateMemberAction(id: string, patch: { role?: Role; active?: boolean }): Promise<CmsResult> {
   return run(async () => {
     const session = await requireAction("team:manage");
-    const store = userStore();
+    const store = await userStore();
     const member = await store.first<Profile>("profiles", { id });
     if (!member) return { ok: false, error: "Member not found" };
     if (id === session.userId) return { ok: false, error: "You can't change your own role or access." };
@@ -224,7 +224,7 @@ export async function updateMemberAction(id: string, patch: { role?: Role; activ
 export async function updateMediaAltAction(id: string, alt: string): Promise<CmsResult> {
   return run(async () => {
     await requireAction("content:write");
-    await userStore().update("media", { id }, { alt: z.string().trim().max(200).parse(alt) });
+    await (await userStore()).update("media", { id }, { alt: z.string().trim().max(200).parse(alt) });
     revalidatePath("/admin/content/media");
     return { ok: true };
   });
@@ -233,7 +233,7 @@ export async function updateMediaAltAction(id: string, alt: string): Promise<Cms
 export async function deleteMediaAction(id: string): Promise<CmsResult> {
   return run(async () => {
     const session = await requireAction("content:write");
-    const store = userStore();
+    const store = await userStore();
     const row = await store.first<{ path: string }>("media", { id });
     if (!row) return { ok: true };
     if (isSupabaseConfigured()) await createServiceClient().storage.from("media").remove([row.path]);

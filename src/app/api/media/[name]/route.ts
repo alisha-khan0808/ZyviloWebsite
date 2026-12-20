@@ -4,7 +4,8 @@ import path from "node:path";
 const MIME: Record<string, string> = { png: "image/png", jpg: "image/jpeg", webp: "image/webp", gif: "image/gif" };
 
 /** Serves local-mode uploads. In Supabase mode media is served from Storage instead. */
-export async function GET(_: Request, { params }: { params: { name: string } }) {
+export async function GET(_: Request, props: { params: Promise<{ name: string }> }) {
+  const params = await props.params;
   const name = path.basename(params.name);
   const ext = name.split(".").pop() ?? "";
   if (!/^[0-9a-f-]{36}\.(png|jpg|webp|gif)$/.test(name)) return new Response("Not found", { status: 404 });

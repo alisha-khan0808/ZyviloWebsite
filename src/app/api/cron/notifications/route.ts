@@ -3,7 +3,7 @@ import { processOutbox } from "@/lib/notifications/outbox";
 
 export const dynamic = "force-dynamic";
 
-/** Scheduled retry worker (see vercel.json). Protected by CRON_SECRET. */
+/** Scheduled retry worker, called by the Cloudflare Cron Trigger (see worker.ts). Protected by CRON_SECRET. */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {

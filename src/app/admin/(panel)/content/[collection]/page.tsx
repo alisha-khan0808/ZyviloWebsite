@@ -7,15 +7,17 @@ import { getCollection } from "@/lib/cms/collections";
 import { PageTitle } from "@/components/admin/shell";
 import { CollectionManager } from "@/components/admin/collection-manager";
 
-export function generateMetadata({ params }: { params: { collection: string } }) {
+export async function generateMetadata(props: { params: Promise<{ collection: string }> }) {
+  const params = await props.params;
   return { title: getCollection(params.collection)?.label ?? "Content" };
 }
 
-export default async function CollectionPage({ params }: { params: { collection: string } }) {
+export default async function CollectionPage(props: { params: Promise<{ collection: string }> }) {
+  const params = await props.params;
   await requirePage("content:write");
   const def = getCollection(params.collection);
   if (!def) notFound();
-  const items = await userStore().list<Record<string, unknown>>(def.key, { order: { column: "sort_order" } });
+  const items = await (await userStore()).list<Record<string, unknown>>(def.key, { order: { column: "sort_order" } });
   const previewPaths = Object.fromEntries(items.map((i) => [i.id as string, def.publicPath?.(i) ?? null]));
   return (
     <>

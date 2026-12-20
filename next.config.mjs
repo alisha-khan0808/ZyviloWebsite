@@ -11,7 +11,9 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "*.supabase.co" }],
+    // Only small logo files are served through next/image; skip the optimizer so no
+    // Cloudflare Images binding is needed.
+    unoptimized: true,
   },
   async headers() {
     return [

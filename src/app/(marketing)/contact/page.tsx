@@ -5,7 +5,6 @@ import { PageHero } from "@/components/marketing/page-hero";
 import { QuickEnquiryForm } from "@/components/forms/quick-enquiry-form";
 import { getSettings, listIndustries, listServices } from "@/lib/content/repo";
 
-export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Contact",

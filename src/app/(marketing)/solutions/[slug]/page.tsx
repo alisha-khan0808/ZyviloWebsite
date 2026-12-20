@@ -10,13 +10,10 @@ import { ViewTracker } from "@/components/marketing/view-tracker";
 import { getService, listFaqs, listIndustries, listServices } from "@/lib/content/repo";
 import { SITE_URL } from "@/lib/config";
 
-export const revalidate = 300;
 
-export async function generateStaticParams() {
-  return (await listServices()).map((s) => ({ slug: s.slug }));
-}
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const s = await getService(params.slug);
   if (!s) return {};
   return {
@@ -26,7 +23,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
-export default async function SolutionPage({ params }: { params: { slug: string } }) {
+export default async function SolutionPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const s = await getService(params.slug);
   if (!s) notFound();
   const [faqs, industries] = await Promise.all([listFaqs(`service:${s.slug}`), listIndustries()]);

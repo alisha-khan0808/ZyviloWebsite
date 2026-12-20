@@ -37,7 +37,9 @@ const EVENT_LABELS: Record<string, string> = {
   task_completed: "Task completed",
 };
 
-export default async function LeadDetailPage({ params, searchParams }: { params: { id: string }; searchParams: { deleteError?: string } }) {
+export default async function LeadDetailPage(props: { params: Promise<{ id: string }>; searchParams: Promise<{ deleteError?: string }> }) {
+  const params = await props.params;
+  const searchParams = await props.searchParams;
   const session = await requirePage("leads:read");
   const [detail, team] = await Promise.all([loadLeadDetail(params.id), loadTeam()]);
   if (!detail) notFound();

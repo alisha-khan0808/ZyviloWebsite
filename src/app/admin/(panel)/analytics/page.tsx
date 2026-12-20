@@ -13,7 +13,8 @@ export const metadata = { title: "Analytics" };
 
 type Search = { from?: string; to?: string; bucket?: string; source?: string; service?: string; industry?: string; owner?: string };
 
-export default async function AnalyticsPage({ searchParams }: { searchParams: Search }) {
+export default async function AnalyticsPage(props: { searchParams: Promise<Search> }) {
+  const searchParams = await props.searchParams;
   const session = await requirePage("analytics:read");
   const [all, team] = await Promise.all([loadLeads(), loadTeam()]);
   const defaultFrom = new Date(Date.now() - 89 * 86_400_000).toISOString().slice(0, 10);

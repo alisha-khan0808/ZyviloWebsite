@@ -6,7 +6,6 @@ import { FinalCta, ProcessSection } from "@/components/marketing/home/sections";
 import { WorkflowDiagram } from "@/components/workflows/workflow-diagram";
 import { getHome, getService } from "@/lib/content/repo";
 
-export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "How It Works — Process, Architecture & Human Oversight",

@@ -22,7 +22,7 @@ export interface LeadFilters {
 
 /** Loads leads with requirements. V1 filters in memory (fine for thousands of leads); move to SQL views when volume grows. */
 export async function loadLeads(): Promise<LeadWithReq[]> {
-  const store = userStore();
+  const store = await userStore();
   const [leads, reqs] = await Promise.all([
     store.list<Lead>("leads", { order: { column: "created_at", ascending: false } }),
     store.list<LeadRequirements>("lead_requirements"),
@@ -68,7 +68,7 @@ export function applyFilters(leads: LeadWithReq[], f: LeadFilters) {
 }
 
 export async function loadLeadDetail(id: string) {
-  const store = userStore();
+  const store = await userStore();
   const lead = await store.first<Lead>("leads", { id });
   if (!lead) return null;
   const [requirements, notes, activities, tasks] = await Promise.all([
@@ -81,7 +81,7 @@ export async function loadLeadDetail(id: string) {
 }
 
 export async function loadTeam(): Promise<Profile[]> {
-  const rows = await userStore().list<Profile>("profiles", { order: { column: "display_name" } });
+  const rows = await (await userStore()).list<Profile>("profiles", { order: { column: "display_name" } });
   return rows.map(({ password_hash: _omit, ...p }) => p as Profile);
 }
 

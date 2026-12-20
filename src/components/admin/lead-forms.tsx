@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { Check, Copy, Loader2 } from "lucide-react";
 import { addNoteAction, addTaskAction, updateLeadAction, type ActionState } from "@/lib/admin/lead-actions";
 import { STATUS_LABELS } from "@/lib/admin/labels";
@@ -31,7 +31,7 @@ const toLocalInput = (iso: string | null) => {
 };
 
 export function LeadUpdateForm({ lead, team }: { lead: Lead; team: Profile[] }) {
-  const [state, action] = useFormState(updateLeadAction, {});
+  const [state, action] = useActionState(updateLeadAction, {});
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="id" value={lead.id} />
@@ -79,7 +79,7 @@ export function LeadUpdateForm({ lead, team }: { lead: Lead; team: Profile[] }) 
 }
 
 export function NoteForm({ leadId }: { leadId: string }) {
-  const [state, action] = useFormState(addNoteAction, {});
+  const [state, action] = useActionState(addNoteAction, {});
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (state.ok) ref.current?.reset();
@@ -98,7 +98,7 @@ export function NoteForm({ leadId }: { leadId: string }) {
 }
 
 export function TaskForm({ leadId, team }: { leadId: string; team: Profile[] }) {
-  const [state, action] = useFormState(addTaskAction, {});
+  const [state, action] = useActionState(addTaskAction, {});
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (state.ok) ref.current?.reset();

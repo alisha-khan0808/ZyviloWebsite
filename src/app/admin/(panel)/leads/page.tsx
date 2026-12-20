@@ -11,7 +11,8 @@ import { PriorityBadge, StatusBadge } from "@/components/admin/status-badge";
 export const metadata = { title: "Leads" };
 const PAGE_SIZE = 25;
 
-export default async function LeadsPage({ searchParams }: { searchParams: LeadFilters & { deleted?: string } }) {
+export default async function LeadsPage(props: { searchParams: Promise<LeadFilters & { deleted?: string }> }) {
+  const searchParams = await props.searchParams;
   const session = await requirePage("leads:read");
   const [all, team] = await Promise.all([loadLeads(), loadTeam()]);
   const filtered = applyFilters(all, searchParams);

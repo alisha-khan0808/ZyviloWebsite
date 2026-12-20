@@ -10,13 +10,10 @@ import { WorkflowDiagram } from "@/components/workflows/workflow-diagram";
 import { getUseCase, listIndustries, listServices, listUseCases } from "@/lib/content/repo";
 import { SITE_URL } from "@/lib/config";
 
-export const revalidate = 300;
 
-export async function generateStaticParams() {
-  return (await listUseCases()).map((u) => ({ slug: u.slug }));
-}
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const u = await getUseCase(params.slug);
   if (!u) return {};
   return {
@@ -26,7 +23,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
-export default async function UseCasePage({ params }: { params: { slug: string } }) {
+export default async function UseCasePage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const u = await getUseCase(params.slug);
   if (!u) notFound();
   const [services, industries, all] = await Promise.all([listServices(), listIndustries(), listUseCases()]);

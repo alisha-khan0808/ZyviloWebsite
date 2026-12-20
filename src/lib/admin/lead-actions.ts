@@ -33,7 +33,7 @@ export async function updateLeadAction(_: unknown, form: FormData): Promise<Acti
   return guard(async () => {
     const session = await requireAction("leads:write");
     const d = updateSchema.parse(Object.fromEntries(form));
-    const store = userStore();
+    const store = await userStore();
     const lead = await store.first<Lead>("leads", { id: d.id });
     if (!lead) return { error: "Lead not found" };
 
@@ -84,7 +84,7 @@ export async function addNoteAction(_: unknown, form: FormData): Promise<ActionS
   return guard(async () => {
     const session = await requireAction("leads:write");
     const { id, body } = z.object({ id: z.string().uuid(), body: z.string().trim().min(1, "Write a note first").max(5000) }).parse(Object.fromEntries(form));
-    const store = userStore();
+    const store = await userStore();
     await store.insert("lead_notes", { lead_id: id, author_id: session.userId, body });
     await store.insert("lead_activities", { lead_id: id, actor_id: session.userId, event_type: "note_added", metadata: {} });
     revalidatePath(`/admin/leads/${id}`);
@@ -98,7 +98,7 @@ export async function addTaskAction(_: unknown, form: FormData): Promise<ActionS
     const d = z
       .object({ id: z.string().uuid(), title: z.string().trim().min(1, "Add a task title").max(300), due_at: z.string().optional(), assignee_id: z.string().optional() })
       .parse(Object.fromEntries(form));
-    const store = userStore();
+    const store = await userStore();
     await store.insert("lead_tasks", {
       lead_id: d.id,
       title: d.title,
@@ -115,7 +115,7 @@ export async function addTaskAction(_: unknown, form: FormData): Promise<ActionS
 export async function toggleTaskAction(form: FormData) {
   const session = await requireAction("leads:write");
   const { id, lead_id, done } = z.object({ id: z.string().uuid(), lead_id: z.string().uuid(), done: z.enum(["0", "1"]) }).parse(Object.fromEntries(form));
-  const store = userStore();
+  const store = await userStore();
   await store.update("lead_tasks", { id }, { completed_at: done === "1" ? new Date().toISOString() : null });
   if (done === "1") await store.insert("lead_activities", { lead_id, actor_id: session.userId, event_type: "task_completed", metadata: {} });
   revalidatePath(`/admin/leads/${lead_id}`);
@@ -124,7 +124,7 @@ export async function toggleTaskAction(form: FormData) {
 export async function quickStatusAction(form: FormData) {
   const session = await requireAction("leads:write");
   const { id, status } = z.object({ id: z.string().uuid(), status: z.enum(["spam", "archived", "new"]) }).parse(Object.fromEntries(form));
-  const store = userStore();
+  const store = await userStore();
   const lead = await store.first<Lead>("leads", { id });
   if (!lead) return;
   await store.update("leads", { id }, { status });
@@ -136,7 +136,7 @@ export async function quickStatusAction(form: FormData) {
 export async function deleteLeadAction(form: FormData) {
   const session = await requireAction("leads:delete");
   const { id, confirm } = z.object({ id: z.string().uuid(), confirm: z.string() }).parse(Object.fromEntries(form));
-  const store = userStore();
+  const store = await userStore();
   const lead = await store.first<Lead>("leads", { id });
   if (!lead || confirm !== lead.reference_code) redirect(`/admin/leads/${id}?deleteError=1`);
   // Child rows cascade in Postgres; the local store removes them explicitly.

@@ -48,7 +48,7 @@ export async function POST(req: Request) {
     url = `/api/media/${name}`;
   }
   const alt = String(form.get("alt") ?? "").slice(0, 200);
-  const row = await userStore().insert("media", { path: name, url, mime: file.type, size: file.size, alt, created_by: session.userId });
+  const row = await (await userStore()).insert("media", { path: name, url, mime: file.type, size: file.size, alt, created_by: session.userId });
   await audit(session.userId, "media.upload", "media", (row as { id: string }).id, { size: file.size, mime: file.type });
   return NextResponse.json({ ok: true, url });
 }

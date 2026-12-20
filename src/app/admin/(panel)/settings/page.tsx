@@ -12,7 +12,7 @@ export const metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const session = await requirePage("settings:write");
-  const store = userStore();
+  const store = await userStore();
   const [notif, outbox, team, logs, leads] = await Promise.all([
     store.first<SiteSettingRow>("site_settings", { key: "notifications" }),
     store.list<OutboxRow>("notification_outbox", { order: { column: "created_at", ascending: false }, limit: 20 }),

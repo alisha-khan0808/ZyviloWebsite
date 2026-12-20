@@ -10,6 +10,6 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const path = url.searchParams.get("path") || "/";
   const safe = path.startsWith("/") && !path.startsWith("//") && !path.startsWith("/admin") ? path : "/";
-  draftMode().enable();
+  (await draftMode()).enable();
   return NextResponse.redirect(new URL(safe, url.origin));
 }

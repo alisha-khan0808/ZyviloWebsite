@@ -2,7 +2,9 @@
 
 Marketing website, animated AI-workflow demos, lead capture, admin CRM, lead analytics and CMS for **Zyvilo** — built from `Zyvilo_Website_PRD.md`.
 
-**Stack:** Next.js 14 (App Router) · TypeScript (strict) · Tailwind CSS · Framer Motion · Supabase (Postgres, Auth, Storage, RLS) · Zod · Recharts · Vitest
+**Stack:** Next.js 15 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS · Framer Motion · Supabase (Postgres, Auth, Storage, RLS) · Zod · Recharts · Vitest · Hosted on **Cloudflare Workers** (OpenNext adapter)
+
+Requires **Node.js 22.19+**.
 
 ---
 
@@ -26,10 +28,14 @@ Delete `.data/` at any time to reset to the seed content. Local mode is for deve
 | `npm run lint` | ESLint (next/core-web-vitals) |
 | `npm test` | Unit tests: validation, lead persistence & idempotency, permissions (incl. RLS parity), analytics, CSV |
 | `npm run seed:supabase` | Seed starter CMS content into Supabase |
+| `npm run preview` | Build for Cloudflare and run it locally on the Workers runtime (http://localhost:8787) |
+| `npm run deploy` | Build for Cloudflare and deploy (needs `npx wrangler login` first) |
 
 ---
 
-## Production setup (Supabase + Vercel)
+## Production setup (Supabase + Cloudflare)
+
+> Cloudflare Workers have no lasting disk, so **Supabase is required in production**. Without it the site still renders (from starter content) but forms and admin sign-in refuse to save rather than lose data.
 
 ### 1. Supabase
 1. Create a Supabase project.
@@ -38,8 +44,7 @@ Delete `.data/` at any time to reset to the seed content. Local mode is for deve
 3. **Auth → Providers:** keep Email enabled and **disable public sign-ups** (admins are invite-only).
 4. Create the first owner: in **Authentication → Users** invite/create your user, then run
    ```bash
-   # Node 18: export the variables in your shell first
-   NEXT_PUBLIC_SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... SEED_OWNER_EMAIL=you@company.com npm run seed:supabase
+NEXT_PUBLIC_SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... SEED_OWNER_EMAIL=you@company.com npm run seed:supabase
    ```
    This seeds services, industries, FAQs, homepage and settings (skipping tables that already have rows) and creates your owner profile. Further team members are invited from **Admin → Settings → Team**.
 
@@ -57,12 +62,28 @@ See `.env.example`. Required in production:
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Optional Cloudflare Turnstile bot protection on both forms |
 | `NEXT_PUBLIC_ANALYTICS_ENABLED` | `true` shows the consent banner; events go to `window.dataLayer` only after consent |
 
-### 3. Vercel
-1. Import the repo, set the variables above for Production and Preview (use a separate Supabase project for staging).
-2. `vercel.json` schedules `/api/cron/notifications` every 10 minutes; Vercel sends `Authorization: Bearer $CRON_SECRET`.
-3. Use Node.js 20 or 22 on the host (supabase-js is deprecating Node 18).
+### 3. Cloudflare Workers
+The app is packaged as a Cloudflare Worker by [OpenNext](https://opennext.js.org/cloudflare) (`open-next.config.ts`, `wrangler.jsonc`, `worker.ts`). Public pages render per request, so CMS edits appear immediately and no R2/KV cache is needed. The compressed Worker is about 2.5 MB, which fits the free plan's 3 MB limit.
 
-Netlify works too: set the same variables and schedule the cron route with a Netlify Scheduled Function.
+**Option A: deploy from GitHub (recommended).** Cloudflare builds and deploys on every push to `main`.
+1. Cloudflare dashboard → **Workers & Pages → Create → Import a repository** → pick this repo.
+2. Build command: `npx opennextjs-cloudflare build`. Deploy command: `npx opennextjs-cloudflare deploy`.
+3. **Build variables** (inlined into the browser bundle at build time): `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, plus optional `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_ANALYTICS_ENABLED`.
+4. **Variables and secrets** (Worker → Settings → Variables and Secrets, type *Secret*): `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `NOTIFY_EMAIL`, `TURNSTILE_SECRET_KEY`. Also add the three `NEXT_PUBLIC_*` values here as plain variables so server code can read them at runtime.
+
+**Option B: deploy from your computer.**
+```bash
+npx wrangler login
+# NEXT_PUBLIC_* values must be in .env.production (or .env.local) when you build
+npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY   # repeat for each secret above
+npm run deploy
+```
+
+**Custom domain:** Worker → Settings → Domains & Routes → *Add custom domain* (the domain's DNS must be on Cloudflare). Then set `NEXT_PUBLIC_SITE_URL` to it and redeploy.
+
+**Scheduled job:** `wrangler.jsonc` adds a Cron Trigger (every 10 minutes) that calls `/api/cron/notifications` to retry new-lead emails. It needs the `CRON_SECRET` secret.
+
+**Test locally on the Cloudflare runtime:** put runtime secrets in `.dev.vars` (see `.dev.vars.example`), then `npm run preview`.
 
 ---
 
@@ -107,7 +128,7 @@ tests/                 vitest
 - All workflow examples are labelled illustrative. No testimonials, logos or statistics are seeded.
 
 ## Known limitations / next steps
-- Rate limiting is in-memory per server instance — back it with Upstash/Redis for multi-instance hosting (same interface in `src/lib/security/rate-limit.ts`).
+- Rate limiting is in-memory per Worker instance (Cloudflare runs many) — for stricter limits use Cloudflare's Rate Limiting rules or a shared store (same interface in `src/lib/security/rate-limit.ts`).
 - Lead lists and analytics filter in memory (fine into the thousands of leads); move to SQL views/RPCs as volume grows.
 - Not yet built (PRD V1.1+): Insights blog, public case-study pages, calendar integration (a booking link setting is provided), automated lead acknowledgement emails, opportunity estimator, saved views, duplicate detection.
 - `/privacy` and `/terms` are templates and **must be reviewed by a lawyer** for your markets.
