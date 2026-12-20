@@ -3,7 +3,8 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 
 // First line of defence for /admin. Full role checks happen in each page/action and in RLS.
 export async function middleware(req: NextRequest) {
-  const isLogin = req.nextUrl.pathname === "/admin/login";
+  // Pages reachable without a session (sign in, password reset and invitation links).
+  const isPublic = ["/admin/login", "/admin/forgot-password", "/admin/set-password"].includes(req.nextUrl.pathname);
   const res = NextResponse.next({ request: req });
   res.headers.set("X-Robots-Tag", "noindex, nofollow");
   res.headers.set("Cache-Control", "no-store");
@@ -28,7 +29,7 @@ export async function middleware(req: NextRequest) {
     signedIn = !!req.cookies.get("zy_session")?.value; // signature verified server-side
   }
 
-  if (!signedIn && !isLogin) {
+  if (!signedIn && !isPublic) {
     const url = req.nextUrl.clone();
     url.pathname = "/admin/login";
     url.search = "";

@@ -82,7 +82,7 @@ const homeSchema = z.object({
   sections: z
     .array(
       z.object({
-        id: z.enum(["problem", "capabilities", "use_cases", "demo", "workforce", "industries", "process", "why", "testimonials", "faq", "final"]),
+        id: z.enum(["problem", "capabilities", "use_cases", "work", "demo", "workforce", "industries", "process", "why", "testimonials", "faq", "final"]),
         visible: z.boolean(),
         eyebrow: z.string().trim().max(80).optional(),
         heading: z.string().trim().min(1).max(160),
@@ -189,7 +189,7 @@ export async function inviteMemberAction(input: { email: string; display_name: s
     if (isSupabaseConfigured()) {
       // Invite-only: Supabase emails a sign-up link; the profile row grants the role.
       const admin = createServiceClient();
-      const { data, error } = await admin.auth.admin.inviteUserByEmail(d.email, { redirectTo: `${SITE_URL}/admin/login` });
+      const { data, error } = await admin.auth.admin.inviteUserByEmail(d.email, { redirectTo: `${SITE_URL}/admin/set-password` });
       if (error || !data.user) return { ok: false, error: error?.message ?? "Invite failed" };
       await serviceStore().insert("profiles", { id: data.user.id, email: d.email, display_name: d.display_name, role: d.role, active: true });
     } else {

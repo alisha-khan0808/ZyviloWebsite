@@ -1,5 +1,7 @@
 import {
   BarChart3,
+  Bike,
+  Dumbbell,
   Bot,
   Briefcase,
   Building2,
@@ -25,6 +27,8 @@ import {
 // Explicit registry keeps the bundle small and lets the CMS reference icons by name.
 export const ICONS = {
   BarChart3,
+  Bike,
+  Dumbbell,
   Bot,
   Briefcase,
   Building2,

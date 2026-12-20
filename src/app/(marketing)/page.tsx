@@ -8,6 +8,7 @@ import {
   ProcessSection,
   TestimonialsSection,
   UseCasesSection,
+  WorkSection,
   WhySection,
   WorkforceSection,
 } from "@/components/marketing/home/sections";
@@ -16,6 +17,7 @@ import { IndustrySelector } from "@/components/marketing/home/industry-selector"
 import { Section, SectionHeader } from "@/components/ui/section";
 import { getHome, getSettings, listFaqs, listIndustries, listServices, listTestimonials, listUseCases } from "@/lib/content/repo";
 import { SITE_URL } from "@/lib/config";
+import { showcases } from "@/lib/content/showcases";
 import type { HomeSection } from "@/types";
 
 
@@ -47,6 +49,8 @@ export default async function HomePage() {
         return <CapabilitiesSection s={s} />;
       case "use_cases":
         return <UseCasesSection s={s} useCases={useCases} />;
+      case "work":
+        return <WorkSection s={s} showcases={showcases} />;
       case "demo":
         return (
           <Section id="see-it-work" aria-labelledby="demo-h">

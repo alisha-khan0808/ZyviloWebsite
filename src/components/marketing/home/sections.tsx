@@ -5,6 +5,8 @@ import { Reveal } from "@/components/ui/reveal";
 import { Icon } from "@/components/ui/icon";
 import { TrackedLink } from "@/components/ui/tracked-link";
 import { AgentMini, AutomationMini, TeamMini } from "@/components/workflows/mini-diagrams";
+import { ShowcaseCard } from "@/components/work/evidence";
+import type { Showcase } from "@/lib/content/showcases";
 import type { Faq, HomeSection, Service, Testimonial, UseCase } from "@/types";
 
 export function ProblemSection({ s }: { s: HomeSection }) {
@@ -298,5 +300,30 @@ export function UseCaseGrid({ useCases }: { useCases: UseCase[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+export function WorkSection({ s, showcases }: { s: HomeSection; showcases: Showcase[] }) {
+  if (!showcases.length) return null;
+  return (
+    <Section id="work" tone="lavender" aria-labelledby="work-h">
+      <SectionHeader id="work-h" eyebrow={s.eyebrow} heading={s.heading} intro={s.intro} />
+      <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {showcases.slice(0, 3).map((x, i) => (
+          <li key={x.slug} className={i === 2 ? "sm:col-span-2 lg:col-span-1" : undefined}>
+            <Reveal delay={i * 0.06} className="h-full">
+              <ShowcaseCard s={x} />
+            </Reveal>
+          </li>
+        ))}
+      </ul>
+      {s.cta && (
+        <div className="mt-10 text-center">
+          <Link href={s.cta.href} className="btn-primary">
+            {s.cta.label} <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        </div>
+      )}
+    </Section>
   );
 }

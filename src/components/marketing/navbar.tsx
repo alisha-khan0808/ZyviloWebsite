@@ -58,9 +58,9 @@ export function Navbar({ links }: { links: Cta[] }) {
           scrolled ? "border-b border-line/80 bg-bg/85 py-2.5 backdrop-blur-xl" : "bg-transparent py-4 md:py-5",
         )}
       >
-        <nav className="container flex items-center justify-between gap-6" aria-label="Main">
+        <nav className="container flex items-center justify-between gap-4 xl:gap-6" aria-label="Main">
           <Logo priority />
-          <ul className="hidden items-center gap-1 lg:flex">
+          <ul className="hidden items-center gap-0.5 lg:flex xl:gap-1">
             {links.map((l) => {
               const active = pathname === l.href || (l.href !== "/" && pathname.startsWith(l.href));
               return (
@@ -69,7 +69,7 @@ export function Navbar({ links }: { links: Cta[] }) {
                     href={l.href}
                     aria-current={active ? "page" : undefined}
                     className={clsx(
-                      "rounded-full px-3.5 py-2 text-sm font-medium transition",
+                      "whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium transition xl:px-3.5",
                       active ? "bg-lavender text-purple" : "text-navy/80 hover:bg-lavender/70 hover:text-navy",
                     )}
                   >

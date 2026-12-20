@@ -13,3 +13,4 @@ out/
 .open-next/
 .wrangler/
 .dev.vars
+supabase/.temp/

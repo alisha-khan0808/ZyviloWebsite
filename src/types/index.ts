@@ -298,6 +298,7 @@ export type HomeSectionId =
   | "problem"
   | "capabilities"
   | "use_cases"
+  | "work"
   | "demo"
   | "workforce"
   | "industries"

@@ -522,6 +522,14 @@ export const seedHome: HomeContent = {
       cta: { label: "See all use cases", href: "/use-cases" },
     },
     {
+      id: "work",
+      visible: true,
+      eyebrow: "Proof of work",
+      heading: "Complete systems we've built",
+      intro: "Open any build to see the conversation, automation log, staff dashboard and architecture behind it. Demo builds shown with sample data.",
+      cta: { label: "See all builds", href: "/work" },
+    },
+    {
       id: "demo",
       visible: true,
       eyebrow: "See it work",
@@ -596,6 +604,7 @@ export const seedSiteSettings: SiteSettings = {
     { label: "Solutions", href: "/solutions" },
     { label: "Industries", href: "/industries" },
     { label: "Use cases", href: "/use-cases" },
+    { label: "Our work", href: "/work" },
     { label: "How it works", href: "/how-it-works" },
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
@@ -626,6 +635,7 @@ export const seedSiteSettings: SiteSettings = {
       links: [
         { label: "About", href: "/about" },
         { label: "Use cases", href: "/use-cases" },
+        { label: "Our work", href: "/work" },
         { label: "How it works", href: "/how-it-works" },
         { label: "Contact", href: "/contact" },
         { label: "Request automation", href: "/request-automation" },

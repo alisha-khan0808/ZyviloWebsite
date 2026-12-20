@@ -3,7 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { isSupabaseConfigured } from "@/lib/config";
+import { isSupabaseConfigured, SITE_URL } from "@/lib/config";
 import { createUserClient } from "@/lib/supabase/server";
 import { local } from "@/lib/data";
 import { clientIp, rateLimit } from "@/lib/security/rate-limit";
@@ -57,4 +57,17 @@ export async function logoutAction() {
   if (isSupabaseConfigured()) await (await createUserClient()).auth.signOut();
   (await cookies()).delete(LOCAL_SESSION_COOKIE);
   redirect("/admin/login");
+}
+
+/** Sends a Supabase password-reset email. Always reports success so emails can't be probed. */
+export async function requestPasswordResetAction(_: unknown, form: FormData): Promise<{ sent?: boolean; error?: string }> {
+  if (!isSupabaseConfigured()) return { error: "Password reset is only available when Supabase is configured." };
+  const ip = clientIp(await headers());
+  if (!rateLimit(`reset:${ip}`, 5, 15 * 60_000).ok) return { error: "Too many requests. Try again in a few minutes." };
+  const email = z.string().trim().toLowerCase().email().safeParse(form.get("email"));
+  if (!email.success) return { error: "Enter a valid email address." };
+  const supabase = await createUserClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email.data, { redirectTo: `${SITE_URL}/admin/set-password` });
+  if (error) console.error("[reset]", error.message); // not shown to the visitor
+  return { sent: true };
 }

@@ -5,6 +5,7 @@ import type { Lead, OutboxRow, PrivateSettings, SiteSettingRow } from "@/types";
 import { sendEmail } from "./email";
 
 const MAX_ATTEMPTS = 5;
+const CLOCK_SKEW_MS = 60_000;
 const backoffMs = (attempt: number) => Math.min(60, 2 ** attempt) * 60_000; // 2, 4, 8 … 60 min
 
 async function recipients(): Promise<string[]> {
@@ -67,7 +68,10 @@ export async function processOutbox(opts: { leadId?: string; limit?: number } = 
     order: { column: "created_at" },
     limit: opts.limit ?? 25,
   });
-  const due = rows.filter((r) => !r.next_retry_at || new Date(r.next_retry_at) <= new Date());
+  // The database stamps next_retry_at with its own clock; allow for small clock differences.
+  // A brand-new lead (leadId given) is always attempted right away.
+  const cutoff = Date.now() + CLOCK_SKEW_MS;
+  const due = opts.leadId ? rows : rows.filter((r) => !r.next_retry_at || new Date(r.next_retry_at).getTime() <= cutoff);
   for (const row of due) await deliver(row);
   return { processed: due.length };
 }
