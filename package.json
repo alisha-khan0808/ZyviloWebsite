@@ -10,9 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "seed:supabase": "tsx scripts/seed-supabase.ts",
-    "cf:build": "opennextjs-cloudflare build",
+    "cf:build": "node scripts/cf-build.mjs",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+    "deploy": "node scripts/cf-build.mjs && opennextjs-cloudflare deploy"
   },
   "engines": {
     "node": ">=22.19.0"

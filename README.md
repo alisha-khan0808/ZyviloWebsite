@@ -71,13 +71,15 @@ The app is packaged as a Cloudflare Worker by [OpenNext](https://opennext.js.org
 3. **Build variables** (inlined into the browser bundle at build time): `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, plus optional `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_ANALYTICS_ENABLED`.
 4. **Variables and secrets** (Worker → Settings → Variables and Secrets, type *Secret*): `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `NOTIFY_EMAIL`, `TURNSTILE_SECRET_KEY`. Also add the three `NEXT_PUBLIC_*` values here as plain variables so server code can read them at runtime.
 
-**Option B: deploy from your computer.**
+**Option B: deploy from your computer** (how the live site was first deployed).
 ```bash
-npx wrangler login
-# NEXT_PUBLIC_* values must be in .env.production (or .env.local) when you build
-npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY   # repeat for each secret above
+npx wrangler login                                   # once
+npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY    # once per secret (also CRON_SECRET, RESEND_API_KEY, …)
 npm run deploy
 ```
+`npm run deploy` runs `scripts/cf-build.mjs`, which hides `.env.local` during the build and passes in only the public values (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `PRODUCTION_SITE_URL` as the site address). **Don't run `npx opennextjs-cloudflare build` directly on a machine with secrets in `.env.local`**: OpenNext copies every `.env` value into the uploaded Worker code. Stop `npm run dev` before deploying, because both use the `.next` folder.
+
+Live address: **https://zyvilo-website.zyvilo.workers.dev**
 
 **Custom domain:** Worker → Settings → Domains & Routes → *Add custom domain* (the domain's DNS must be on Cloudflare). Then set `NEXT_PUBLIC_SITE_URL` to it and redeploy.
 
